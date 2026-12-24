@@ -1,0 +1,8 @@
+node_modules
+.next
+.papers
+.env*
+!.env.example
+.score.json
+next-env.d.ts
+*.tsbuildinfo
