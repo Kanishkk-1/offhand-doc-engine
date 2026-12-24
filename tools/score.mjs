@@ -21,7 +21,7 @@ const overlap = (a, b) => { if (!a || !b) return 0; const w = Math.min(a[0] + a[
 const PRICE = { haiku: [0.1, 0.5], sonnet: [2, 10], opus: [4, 20], fable: [8, 40] }; // dollars per million tokens, in and out
 const cost = (u) => u.reduce((n, [m, i, o]) => { const p = PRICE[Object.keys(PRICE).find((k) => m.includes(k))], x = m.includes("haiku") && i > 100000 ? 5 : 1; return n + (p ? ((i * p[0] + o * p[1]) * x) / 1e6 : 0); }, 0);
 let spent = 0, planted = 0, found = 0, extra = 0, failed = 0, secs = 0; const out = [];
-await Promise.all(Array.from({ length: 4 }, async () => {
+await Promise.all(Array.from({ length: Number(process.env.WORKERS || 4) }, async () => {
   for (let j = jobs.shift(); j; j = jobs.shift()) {
     const { ind, proc, set } = j, name = `${ind.id}/${proc.id}/${set}`;
     const data = JSON.parse(fs.readFileSync(path.join(root, "lib/data", `${ind.id}.${proc.id}.json`)));
@@ -33,15 +33,23 @@ await Promise.all(Array.from({ length: 4 }, async () => {
       const box = (res, a) => res.pages[a.page].lines[a.line].box;
       const want = key.checks.filter((c) => c.status !== "agree"), miss = [];
       for (const w of want) {
-        const hit = live.find((c) => c.at.some((a) => w.at.some((b) => a.page === b.page && overlap(box(r, a), box(key, b)) > 0.5)) && (!w.amount || !c.amount || Math.abs(c.amount - w.amount) < 0.02 || c.at.length > 1) && !used.has(c.id)) || live.find((c) => c.at.some((a) => w.at.some((b) => a.page === b.page && overlap(box(r, a), box(key, b)) > 0.5)));
+        // Several findings can share a line, so pick the one that agrees best on the amount, the words and the lines it cites.
+        const words = (t) => new Set(t.toLowerCase().match(/[a-z0-9-]{3,}/g) || []);
+        const rank = (c) => {
+          const lines = w.at.filter((b) => c.at.some((a) => a.page === b.page && overlap(box(r, a), box(key, b)) > 0.5)).length;
+          if (!lines) return -1;
+          const mine = words(`${c.title} ${c.say}`), same = [...words(w.title)].filter((x) => mine.has(x)).length;
+          return lines + same + (w.amount && c.amount && Math.abs(c.amount - w.amount) < 0.02 ? 5 : 0) - (used.has(c.id) ? 3 : 0);
+        };
+        const hit = live.map((c) => [rank(c), c]).filter(([n]) => n >= 0).sort((a, b) => b[0] - a[0])[0]?.[1];
         if (hit) { used.add(hit.id); found++; if (w.amount && hit.amount !== w.amount) miss.push(`amount for "${w.title}": ${hit.amount} instead of ${w.amount}`); } else miss.push(`MISSED "${w.title}"`);
       }
       const more = live.filter((c) => !used.has(c.id));
       planted += want.length; extra += more.length; secs += r.ms / 1000; spent += cost(r.usage);
-      out.push({ name, planted: want.length, live: live.map((c) => [c.status, c.title, c.say, c.amount, c.doubt]), miss, more: more.map((c) => `${c.status}: ${c.title}. ${c.say}`) });
+      out.push({ name, planted: want.length, live: live.map((c) => [c.status, c.title, c.say, c.amount, c.doubt, c.sum]), miss, more: more.map((c) => `${c.status}: ${c.title}. ${c.say}`) });
       console.log(`${name}: ${want.length - miss.filter((m) => m.startsWith("MISSED")).length} of ${want.length} found, ${more.length} extra, ${Math.round(r.ms / 1000)} s, $${cost(r.usage).toFixed(3)}${miss.length ? `\n   ${miss.join("\n   ")}` : ""}${more.length ? `\n   extra ${more.map((c) => `[${c.status}] ${c.title}: ${c.say}`).join("\n   extra ")}` : ""}`);
     } catch (e) { failed++; console.log(`${name}: FAILED ${e.code || ""} ${e.message}`); }
   }
 }));
 console.log(`\n${found} of ${planted} planted problems found, ${extra} extra, ${failed} runs failed, ${(secs / Math.max(1, out.length)).toFixed(0)} seconds and $${(spent / Math.max(1, out.length)).toFixed(3)} a run, $${spent.toFixed(2)} in all`);
-fs.writeFileSync(path.join(root, ".score.json"), JSON.stringify(out, null, 1));
+fs.writeFileSync(process.env.SCORE_OUT || path.join(root, ".score.json"), JSON.stringify(out, null, 1));

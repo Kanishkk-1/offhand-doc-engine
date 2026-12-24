@@ -1,7 +1,9 @@
 export type Role = "check" | "agreed" | "received" | "rules" | "proof" | "other";
 /** Position on the page, as fractions of its width and height: left, top, width, height. */
 export type Box = [number, number, number, number];
-export type Line = { text: string; box: Box | null; hand?: boolean; unsure?: string };
+export type Line = { text: string; box: Box | null; hand?: boolean; unsure?: string;
+  /** The figures the readings disagreed on. A finding that doesn't use them isn't affected. */
+  shaky?: number[] };
 export type Page = {
   id: string; name: string; src: string | null; w: number; h: number;
   kind: string; from: string; number: string; date: string; lines: Line[];

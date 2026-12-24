@@ -112,7 +112,7 @@ export default {
       rules: ["Every item on the payer's checklist must be in the packet.", "Count the days from the packet date to each end date, and compare them with the payer's minimum.", "List the work history month by month. Any gap longer than the payer allows needs a written explanation.", "The insurance certificate must match the packet: name, dates and limits.", "The attestation must be signed and dated by the provider, not by the office.", "Say what the payer would send back. Whether to accept the provider is the payer's decision."],
       docs: {
         a: { as: "Credentialing packet", role: "check", style: "form", ...linden, sub: ["Provider enrollment"], title: "Credentialing packet", body: [
-          { meta: [["Provider", "A. Nwosu, MD"], ["Packet date", "December 15, 2026"], ["Specialty", "Family medicine"], ["NPI", "1205550147"], ["Applying to", "Castlebay Health Plan"], ["Office", "Worthington, OH"]] },
+          { meta: [["Provider", "A. Nwosu, MD"], ["Packet date", "December 15, 2026"], ["Specialty", "Family medicine"], ["NPI", "1234567893"], ["Applying to", "Castlebay Health Plan"], ["Office", "Worthington, OH"]] },
           { cols: ["No.", "Document", "Detail", "Good until"], rows: [
             ["1", "State medical license", "Ohio, active", "April 1, 2028"], ["2", "DEA registration", "Ohio address", "August 31, 2028"], ["3", "Board certification", "Family medicine", "December 31, 2029"], ["4", "Medical degree", "June 2012, copy included", ""], ["5", "Residency", "Family medicine, ended June 2015", ""],
             ["6", "Malpractice coverage", "$1,000,000 / $3,000,000", "October 1, 2027"], ["7", "Hospital privileges", "Harrow Creek Hospital, active", "June 30, 2028"], ["8", "Peer references", "3 names, same specialty", ""], ["9", "W-9", "Linden Family Care, signed", ""]] },
@@ -142,7 +142,7 @@ export default {
       entry: [["Provider", "A. Nwosu, MD"], ["Practice", "Linden Family Care"], ["Payer", "Castlebay Health Plan"], ["Packet date", "December 15, 2026"], ["Items on the checklist", "9"]],
       sets: {
         clean: {}, typical: ["cover", "gap", "attest"],
-        messy: { problems: ["dea", "refs", "board"], looks: { a: "scan", b: "photo:wood" }, swap: { "A. Nwosu": "R. Halloran", "Dr. Nwosu": "Dr. Halloran", 1205550147: "1995550126", "Linden Family Care": "Quarry Hill Family Practice", "Castlebay Health Plan": "Orrin Valley Health Plan", Castlebay: "Orrin Valley", "Columbus, OH": "Akron, OH", "SPL-40718": "SPL-41552", "Harrow Creek Hospital": "Tolland Community Hospital" } },
+        messy: { problems: ["dea", "refs", "board"], looks: { a: "scan", b: "photo:wood" }, swap: { "A. Nwosu": "R. Halloran", "Dr. Nwosu": "Dr. Halloran", "Linden Family Care": "Quarry Hill Family Practice", "Castlebay Health Plan": "Orrin Valley Health Plan", Castlebay: "Orrin Valley", "Columbus, OH": "Akron, OH", "SPL-40718": "SPL-41552", "Harrow Creek Hospital": "Tolland Community Hospital" } },
       },
     },
     {

@@ -17,6 +17,6 @@ export async function POST(req: Request) {
   const pages: Page[] = b.pages.map((p: Page) => ({ id: s(p.id, 3).replace(/[^A-Z]/g, ""), name: s(p.name, 120), kind: s(p.kind, 80), from: s(p.from, 120), number: s(p.number, 60), date: s(p.date, 60), src: null, w: 0, h: 0, lines: (Array.isArray(p.lines) ? p.lines : []).slice(0, 400).map((l) => ({ text: s(l.text, 1200), box: null, hand: !!l.hand, unsure: s(l.unsure, 200) })) }));
   return tooMany(req, 2) ?? answer(ai, {
     model: JUDGE_MODEL, system: JUDGE_SYSTEM, schema: JUDGE_SCHEMA, effort: "medium", maxTokens: 48000,
-    content: [{ type: "text", text: judgePrompt(found.ind, found.proc, pages, s(b.own, 1500), s(b.today, 40) || new Date().toDateString()) }],
+    content: [{ type: "text", text: judgePrompt(found.ind, found.proc, pages, s(b.own, 1500), s(b.today, 40) || null) }],
   }, req.signal);
 }

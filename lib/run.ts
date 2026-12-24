@@ -69,7 +69,9 @@ const toLine = (l: RawLine, w: number, h: number): Line => {
   }
   return { text: l.text, box, hand: l.hand, ...(l.unsure ? { unsure: `It's hard to read: ${l.unsure}.` } : {}) };
 };
-const sameNumbers = (a: number[], b: number[]) => a.length === b.length && [...a].sort((x, y) => x - y).every((v, i) => v === [...b].sort((x, y) => x - y)[i]);
+/** The figures in a line, ready to compare: ".010", "010" and "0.010" all count as the same. */
+const figures = (text: string) => (text.match(/\.?\d[\d,]*(?:\.\d+)?/g) || []).map((n) => n.replace(/,/g, "").replace(/^0*\.?0*/, "").replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "")).sort();
+const sameNumbers = (a: string, b: string) => figures(a).join(" ") === figures(b).join(" ");
 
 async function readPage(ind: Industry, proc: Process, input: Input, i: number, watch: Watch, signal: AbortSignal, usage: Usage): Promise<Page> {
   const blank: Page = { id: pageId(i), name: input.name, src: input.src, w: input.w, h: input.h, kind: input.name, from: "", number: "", date: "", lines: [] };
@@ -90,16 +92,23 @@ async function readPage(ind: Industry, proc: Process, input: Input, i: number, w
   // The second reading. If the two don't agree on a number, that line is marked and a person is asked to look.
   const rows = page.lines.map((l, k) => ({ l, k })).filter(({ l }) => /\d/.test(l.text));
   if (rows.length) {
+    const readAgain = async (which: typeof rows) => {
+      const two = JSON.parse(await again(() => ask("/api/double", { ...pic, rows: which.map(({ l, k }) => `${k + 1}. ${l.text.replace(/\.?\d(?:[\d.,]*\d)?/g, "#")}`) }, signal, usage), signal)) as { rows: { row: number; numbers: string[] }[] };
+      return (k: number) => two.rows.find((x) => x.row === k + 1)?.numbers.join(" ") || "";
+    };
     try {
-      const two = JSON.parse(await again(() => ask("/api/double", { ...pic, rows: rows.map(({ l, k }) => `${k + 1}. ${l.text.replace(/\d[\d.,]*\d|\d/g, "#")}`) }, signal, usage), signal)) as { rows: { row: number; numbers: string[] }[] };
-      let differ = 0;
-      for (const { l, k } of rows) {
-        const r = two.rows.find((x) => x.row === k + 1), one = numbersIn(l.text), other = numbersIn(r?.numbers.join(" ") || "");
-        if (!r || !r.numbers.length || sameNumbers(one, other)) continue;
-        differ++;
-        l.unsure = `We read this line twice and got different numbers: ${one.filter((x) => !other.includes(x)).join(", ") || "one missing"} and ${other.filter((x) => !one.includes(x)).join(", ") || "one missing"}.`;
+      const second = await readAgain(rows), differ = rows.filter(({ l, k }) => second(k) && !sameNumbers(l.text, second(k)));
+      if (differ.length) {
+        // A third reading settles it. If it sides with the first, the first stands. If not, a person is asked to look.
+        const third = await readAgain(differ);
+        for (const { l, k } of differ) {
+          if (sameNumbers(l.text, third(k))) continue;
+          const one = numbersIn(l.text), other = numbersIn(second(k));
+          l.shaky = one.filter((x) => !other.includes(x));
+          l.unsure = `We read this line more than once and got different numbers: ${one.filter((x) => !other.includes(x)).join(", ") || "one missing"} and ${other.filter((x) => !one.includes(x)).join(", ") || "one missing"}.`;
+        }
       }
-      watch.doubled(i, rows.length, differ);
+      watch.doubled(i, rows.length, rows.filter(({ l }) => l.unsure).length);
     } catch (e) { if (signal.aborted) throw e; /* the first reading still stands, and the page says how many were read twice */ }
   }
   return page;
@@ -119,7 +128,8 @@ export async function runEngine(ind: Industry, proc: Process, inputs: Input[], o
   watch.judging();
   const toChecks = (all: string) => itemsSoFar<RawCheck>(all, "checks").map((r, k) => prove(r, pages, `c${k}`)).filter((c): c is Check => c !== null);
   let shown = 0;
-  const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  // Our samples are set in December 2026, so they aren't compared with the real date.
+  const today = inputs.some((i) => i.file) ? "" : new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
   const json = await again(() => ask("/api/judge", { industry: ind.id, process: proc.id, own, today, pages: pages.map((p) => ({ ...p, src: null, lines: p.lines.map(({ text, hand, unsure }) => ({ text, hand, unsure })) })) }, signal, usage, (all) => {
     const c = toChecks(all);
     if (c.length !== shown) { shown = c.length; watch.checks(c); }
