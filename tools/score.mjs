@@ -16,6 +16,8 @@ const { runEngine } = await import("../lib/run.ts");
 const { inputsOf, savedResult } = await import("../lib/intake.ts");
 const cat = JSON.parse(fs.readFileSync(path.join(root, "lib/data/catalogue.json")));
 const jobs = cat.filter((i) => !onlyInd || i.id === onlyInd).flatMap((ind) => ind.processes.filter((p) => !onlyProc || p.id === onlyProc).flatMap((proc) => (onlySet ? [onlySet] : ["typical", "messy", "clean"]).map((set) => ({ ind, proc, set }))));
+// JOBS="freight/carrier-bill/messy,pharma/stability/clean" runs just those.
+if (process.env.JOBS) { const pick = process.env.JOBS.split(","); jobs.splice(0, jobs.length, ...pick.map((x) => { const [i, p, set] = x.split("/"), ind = cat.find((c) => c.id === i); return { ind, proc: ind.processes.find((q) => q.id === p), set }; })); }
 const quiet = { reading() {}, lines() {}, read() {}, doubled() {}, judging() {}, checks() {} };
 const overlap = (a, b) => { if (!a || !b) return 0; const w = Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0]), h = Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]); return w > 0 && h > 0 ? (w * h) / Math.min(a[2] * a[3], b[2] * b[3]) : 0; };
 const PRICE = { haiku: [0.1, 0.5], sonnet: [2, 10], opus: [4, 20], fable: [8, 40] }; // dollars per million tokens, in and out
