@@ -114,7 +114,7 @@ export default {
         a: { as: "Credentialing packet", role: "check", style: "form", ...linden, sub: ["Provider enrollment"], title: "Credentialing packet", body: [
           { meta: [["Provider", "A. Nwosu, MD"], ["Packet date", "December 15, 2026"], ["Specialty", "Family medicine"], ["NPI", "1234567893"], ["Applying to", "Castlebay Health Plan"], ["Office", "Worthington, OH"]] },
           { cols: ["No.", "Document", "Detail", "Good until"], rows: [
-            ["1", "State medical license", "Ohio, active", "April 1, 2028"], ["2", "DEA registration", "Ohio address", "August 31, 2028"], ["3", "Board certification", "Family medicine", "December 31, 2029"], ["4", "Medical degree", "June 2012, copy included", ""], ["5", "Residency", "Family medicine, ended June 2015", ""],
+            ["1", "State medical license", "Ohio, active", "April 1, 2028"], ["2", "DEA registration", "Ohio address", "August 31, 2028"], ["3", "Board certification", "Family medicine", "December 31, 2029"], ["4", "Medical degree", "June 2012, copy included", ""], ["5", "Residency", "Ended June 2015, copy included", ""],
             ["6", "Malpractice coverage", "$1,000,000 / $3,000,000", "October 1, 2027"], ["7", "Hospital privileges", "Harrow Creek Hospital, active", "June 30, 2028"], ["8", "Peer references", "3 names, same specialty", ""], ["9", "W-9", "Linden Family Care, signed", ""]] },
           { head: "Work history" },
           { cols: ["From", "To", "Where"], rows: [["August 2015", "July 2019", "Fernway Clinic, Mansfield, OH"], ["August 2019", "October 2023", "Birch Hollow Medical Group, Newark, OH"], ["November 2023", "Present", "Linden Family Care, Worthington, OH"]] },

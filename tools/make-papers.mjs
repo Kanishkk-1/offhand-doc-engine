@@ -22,13 +22,14 @@ for (const f of fs.readdirSync(path.join(root, "content")).filter((f) => f.endsW
     if (onlyProc && p.id !== onlyProc) continue;
     p.done = expand(p);
     for (const s of p.done) for (const d of Object.values(s.docs)) {
-      const key = crypto.createHash("sha1").update(JSON.stringify([d, SVER()])).digest("hex").slice(0, 12);
+      const key = crypto.createHash("sha1").update(JSON.stringify([d, SVER(d)])).digest("hex").slice(0, 12);
       d.file = key;
       if (!done.has(key)) { done.set(key, null); jobs.push([key, d]); }
     }
   }
 }
-function SVER() { return 6; }
+// Raise a number here when the drawing code changes, so saved pictures are made again.
+function SVER(d) { return d.body.some((b) => b.hazards) ? 7 : 6; }
 console.log(`${jobs.length} papers`);
 const cacheDir = path.join(root, ".papers"); fs.mkdirSync(cacheDir, { recursive: true });
 const next = () => jobs.shift();

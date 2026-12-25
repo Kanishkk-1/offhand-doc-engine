@@ -24,12 +24,13 @@ const HAZARD = {
   flame: "M50 18c6 14 20 20 20 38a20 20 0 0 1-40 0c0-8 4-12 8-18 2 6 5 8 7 8 1-10-1-18 5-28z",
   corrosive: "M24 34h22l4 8M30 34l-4 18M54 30h22l-4 9M28 74h44M34 62c4 6 8 6 12 0M60 48c0 6 6 8 6 14",
   exclamation: "M50 22v32M50 66v6",
-  health: "M50 24a9 9 0 1 0 .1 0M30 78c0-22 8-34 20-34s20 12 20 34M50 50l-7 9 7 5-6 10",
   environment: "M22 72h56M34 72V40M34 52l-8-8M34 48l9-9M52 66c8-8 18-8 24 0-6 8-16 8-24 0z",
   oxidizer: "M50 20c5 10 14 14 14 26a14 14 0 0 1-28 0c0-6 3-8 6-12M34 72h32M50 62v10",
   skull: "M50 24c-14 0-20 9-20 19 0 8 4 11 8 13v8h24v-8c4-2 8-5 8-13 0-10-6-19-20-19zM41 44h.1M59 44h.1M30 72l40 8M70 72l-40 8",
   gas: "M30 62l34-28 8 8-34 28zM66 36l6-6",
 };
+
+const HEALTH = `<g transform="translate(12 12) scale(.76)"><circle cx="50" cy="24" r="13" fill="#111"/><path d="M22 84V62c0-14 11-22 28-22s28 8 28 22v22z" fill="#111"/><path d="M50 44l4 11 11-5-6 10 12 4-12 4 6 10-11-5-4 11-4-11-11 5 6-10-12-4 12-4-6-10 11 5z" fill="#fff"/></g>`;
 
 const SHAPES = {
   bracket: `<path d="M60 40h60v110h150v70H60z"/><circle cx="90" cy="70" r="14"/><circle cx="236" cy="185" r="14"/>`,
@@ -71,7 +72,7 @@ function block(b, i) {
   if (b.stamp) return line(`<b>${esc(b.stamp[0])}</b><span>${esc(b.stamp[1] || "")}</span>`, `Stamp: ${b.stamp.slice(0, 2).join(" ")}`, "div", `stamp ${b.stamp[2] || "red"}`);
   if (b.hand) return line(esc(b.hand), `Handwritten: ${b.hand}`, "div", "note hand");
   if (b.hazards)
-    return `<div class="ghs"><div class="dia">${b.hazards.map((h) => `<svg viewBox="0 0 100 100"><path d="M50 4 96 50 50 96 4 50z" fill="#fff" stroke="#c81e1e" stroke-width="6"/><path d="${HAZARD[h] || HAZARD.exclamation}" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" transform="translate(12 12) scale(.76)"/></svg>`).join("")}</div>${b.word ? line(esc(b.word), `Signal word: ${b.word}`, "div", "word") : ""}</div>`;
+    return `<div class="ghs"><div class="dia">${b.hazards.map((h) => `<svg viewBox="0 0 100 100"><path d="M50 4 96 50 50 96 4 50z" fill="#fff" stroke="#c81e1e" stroke-width="6"/>${h === "health" ? HEALTH : `<path d="${HAZARD[h] || HAZARD.exclamation}" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" transform="translate(12 12) scale(.76)"/>`}</svg>`).join("")}</div>${b.word ? line(esc(b.word), `Signal word: ${b.word}`, "div", "word") : ""}</div>`;
   if (b.draw) {
     const d = b.draw;
     return `<div class="draw"><svg viewBox="0 -34 350 294"><defs><marker id="m${i}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 1 7 4 0 7z"/></marker></defs><g class="part">${SHAPES[d.shape] || SHAPES.plate}</g><g class="dim"><path marker-start="url(#m${i})" marker-end="url(#m${i})" d="M60 242h230"/><path marker-start="url(#m${i})" marker-end="url(#m${i})" d="M326 40v170"/></g><text x="175" y="238" data-l="Overall length ${esc(d.w)}">${esc(d.w)}</text><text x="340" y="125" transform="rotate(-90 340 125)" data-l="Overall height ${esc(d.h)}">${esc(d.h)}</text>${(d.calls || []).map((c, k) => `<text x="8" y="${-22 + k * 13}" class="s" data-l="Callout: ${esc(c)}">${esc(c)}</text>`).join("")}</svg></div>`;
